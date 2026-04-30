@@ -1,0 +1,240 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.sb-wrap { display: flex; height: 560px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; background: var(--color-background-primary); }
+.sb-sidebar { width: 200px; min-width: 200px; border-right: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); display: flex; flex-direction: column; overflow-y: auto; }
+.sb-sidebar-header { padding: 14px 16px 10px; font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); letter-spacing: 0.06em; text-transform: uppercase; }
+.sb-nav-item { padding: 8px 16px; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; border-left: 2px solid transparent; transition: background 0.15s; }
+.sb-nav-item:hover { background: var(--color-background-primary); color: var(--color-text-primary); }
+.sb-nav-item.active { color: var(--color-text-primary); font-weight: 500; background: var(--color-background-primary); border-left: 2px solid #7F77DD; }
+.sb-nav-group { padding: 6px 16px 2px; font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); letter-spacing: 0.06em; margin-top: 8px; }
+.sb-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.sb-topbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
+.sb-topbar-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+.sb-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); color: var(--color-text-secondary); }
+.sb-tabs { display: flex; gap: 0; border-bottom: 0.5px solid var(--color-border-tertiary); padding: 0 16px; background: var(--color-background-primary); }
+.sb-tab { font-size: 12px; padding: 8px 12px; cursor: pointer; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.sb-tab.active { color: var(--color-text-primary); border-bottom: 2px solid #7F77DD; font-weight: 500; }
+.sb-canvas { flex: 1; overflow: auto; padding: 24px; background: var(--color-background-primary); }
+.sb-docs { flex: 1; overflow: auto; padding: 24px; background: var(--color-background-primary); display: none; }
+.sb-docs.visible { display: block; }
+.sb-canvas.hidden { display: none; }
+table { border-collapse: collapse; font-size: 13px; font-family: var(--font-sans); }
+table.bordered { border: 2px solid var(--color-text-primary); }
+table.bordered td, table.bordered th { border: 2px solid var(--color-text-primary); padding: 6px 12px; color: var(--color-text-primary); }
+table.schedule { border: 1px solid var(--color-border-primary); }
+table.schedule th { background: var(--color-background-secondary); font-weight: 500; }
+table.schedule td, table.schedule th { border: 1px solid var(--color-border-primary); padding: 8px 12px; color: var(--color-text-primary); }
+.desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 16px; }
+.prop-row { display: flex; gap: 16px; font-size: 12px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.prop-name { font-family: var(--font-mono); color: #7F77DD; min-width: 90px; }
+.prop-type { color: #1D9E75; min-width: 80px; }
+.prop-desc { color: var(--color-text-secondary); }
+.prop-header { display: flex; gap: 16px; font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); padding: 4px 0 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.prop-header span:first-child { min-width: 90px; }
+.prop-header span:nth-child(2) { min-width: 80px; }
+.section-label { font-size: 12px; font-weight: 500; color: var(--color-text-tertiary); margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+.hint { font-size: 12px; color: var(--color-text-tertiary); margin-top: 20px; font-style: italic; }
+</style>
+
+<div class="sb-wrap">
+  <div class="sb-sidebar">
+    <div class="sb-sidebar-header">Components</div>
+    <div class="sb-nav-group">Tables</div>
+    <div class="sb-nav-item active" onclick="show('schedule')">ScheduleTable</div>
+    <div class="sb-nav-item" onclick="show('t1')">MergedCols</div>
+    <div class="sb-nav-item" onclick="show('t2')">MergedRows</div>
+    <div class="sb-nav-item" onclick="show('t3')">Mixed</div>
+    <div class="sb-nav-item" onclick="show('t4')">ColoredCells</div>
+    <div class="sb-nav-group">Page</div>
+    <div class="sb-nav-item" onclick="show('header')">PageHeader</div>
+  </div>
+
+  <div class="sb-main">
+    <div class="sb-topbar">
+      <span class="sb-topbar-title" id="comp-title">ScheduleTable</span>
+      <span class="sb-badge" id="comp-badge">Story: default</span>
+    </div>
+    <div class="sb-tabs">
+      <div class="sb-tab active" onclick="switchTab('canvas', this)">Canvas</div>
+      <div class="sb-tab" onclick="switchTab('docs', this)">Docs</div>
+    </div>
+
+    <div class="sb-canvas" id="canvas">
+      <div id="story-content"></div>
+    </div>
+    <div class="sb-docs" id="docs">
+      <div id="docs-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const components = {
+  schedule: {
+    title: 'ScheduleTable',
+    badge: 'Story: default',
+    html: `<p style="font-size:12px;color:var(--color-text-tertiary);margin-bottom:16px;">Расписание занятий группы ШТ-24-3</p>
+<table class="schedule">
+  <tr>
+    <th>номер занятия</th><th>Название предмета</th><th>Аудитория</th><th>Преподаватель</th>
+  </tr>
+  <tr><td>1</td><td>История</td><td>12 кабинет</td><td>Иванов И.И.</td></tr>
+  <tr><td>2</td><td>Математика</td><td>13 кабинет</td><td>Петрова И.В.</td></tr>
+  <tr><td>3</td><td>Химия</td><td>15 кабинет</td><td>Сидоров И.Б.</td></tr>
+</table>`,
+    docs: {
+      desc: 'Таблица расписания. Использует <code>border="1"</code> и заголовки <code>&lt;th&gt;</code> для подписей колонок.',
+      props: [
+        { name: 'border', type: 'string', desc: 'Толщина рамки. По умолчанию "1".' },
+        { name: 'align', type: 'string', desc: 'Выравнивание таблицы. По умолчанию "center".' },
+        { name: '<th>', type: 'element', desc: 'Заголовок колонки — жирный, по центру.' },
+        { name: '<td>', type: 'element', desc: 'Ячейка с данными.' },
+      ]
+    }
+  },
+  t1: {
+    title: 'MergedCols',
+    badge: 'Story: colspan',
+    html: `<p style="font-size:12px;color:var(--color-text-tertiary);margin-bottom:16px;">Объединение ячеек по горизонтали через <code>colspan</code></p>
+<table class="bordered" width="300">
+  <tr><td colspan="3" align="center" style="background:var(--color-background-secondary);">А</td></tr>
+  <tr><td style="padding:10px 24px;">Б</td><td style="padding:10px 24px;">В</td><td style="padding:10px 24px;">Г</td></tr>
+</table>`,
+    docs: {
+      desc: 'Демонстрирует атрибут <code>colspan</code> — объединение ячейки на несколько колонок.',
+      props: [
+        { name: 'colspan', type: 'number', desc: 'Кол-во объединяемых колонок.' },
+        { name: 'align', type: 'string', desc: 'Горизонтальное выравнивание содержимого.' },
+        { name: 'border', type: 'string', desc: 'Толщина рамки. Здесь "2".' },
+      ]
+    }
+  },
+  t2: {
+    title: 'MergedRows',
+    badge: 'Story: rowspan',
+    html: `<p style="font-size:12px;color:var(--color-text-tertiary);margin-bottom:16px;">Объединение ячеек по вертикали через <code>rowspan</code></p>
+<table class="bordered" width="200">
+  <tr>
+    <td rowspan="2" align="center" style="padding:10px 24px;background:var(--color-background-secondary);">Д</td>
+    <td style="padding:10px 24px;">Е</td>
+  </tr>
+  <tr><td style="padding:10px 24px;">Ж</td></tr>
+</table>`,
+    docs: {
+      desc: 'Демонстрирует атрибут <code>rowspan</code> — объединение ячейки на несколько строк.',
+      props: [
+        { name: 'rowspan', type: 'number', desc: 'Кол-во объединяемых строк.' },
+        { name: 'width', type: 'string', desc: 'Ширина таблицы в px.' },
+      ]
+    }
+  },
+  t3: {
+    title: 'Mixed',
+    badge: 'Story: rowspan + colspan',
+    html: `<p style="font-size:12px;color:var(--color-text-tertiary);margin-bottom:16px;">Комбинированное объединение: <code>rowspan</code> + <code>colspan</code></p>
+<table class="bordered" width="300">
+  <tr>
+    <td rowspan="2" align="center" style="padding:10px 24px;background:var(--color-background-secondary);">З</td>
+    <td colspan="2" align="center" style="padding:10px 24px;background:var(--color-background-secondary);">И</td>
+  </tr>
+  <tr>
+    <td style="padding:10px 24px;">К</td>
+    <td style="padding:10px 24px;">Л</td>
+  </tr>
+</table>`,
+    docs: {
+      desc: 'Смешанное использование <code>rowspan</code> и <code>colspan</code> для сложных макетов таблиц.',
+      props: [
+        { name: 'rowspan', type: 'number', desc: 'Вертикальное объединение.' },
+        { name: 'colspan', type: 'number', desc: 'Горизонтальное объединение.' },
+      ]
+    }
+  },
+  t4: {
+    title: 'ColoredCells',
+    badge: 'Story: bgcolor',
+    html: `<p style="font-size:12px;color:var(--color-text-tertiary);margin-bottom:16px;">Цветные ячейки с атрибутом <code>bgcolor</code> и стилями</p>
+<table class="bordered" width="300" style="height:120px;">
+  <tr>
+    <td rowspan="2" bgcolor="blue" align="center" style="color:white;padding:0 20px;font-weight:500;">М</td>
+    <td bgcolor="red" align="center" style="padding:12px 20px;">Н</td>
+    <td rowspan="2" bgcolor="green" align="center" style="color:white;padding:0 20px;font-weight:500;">О</td>
+  </tr>
+  <tr>
+    <td bgcolor="yellow" align="center" style="padding:12px 20px;">П</td>
+  </tr>
+</table>`,
+    docs: {
+      desc: 'Использование атрибута <code>bgcolor</code> для задания цвета фона ячейки. Устаревший подход — в современной разработке заменяется CSS.',
+      props: [
+        { name: 'bgcolor', type: 'string', desc: 'Цвет фона. Имя ("blue") или hex ("#0000ff").' },
+        { name: 'style', type: 'string', desc: 'Инлайн-стили, переопределяющие bgcolor.' },
+        { name: 'rowspan', type: 'number', desc: 'Объединение по строкам.' },
+      ]
+    }
+  },
+  header: {
+    title: 'PageHeader',
+    badge: 'Story: default',
+    html: `<p style="font-size:12px;color:var(--color-text-tertiary);margin-bottom:16px;">Шапка страницы с именем и группой</p>
+<div style="padding:8px 0;">
+  <h1 style="font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px;">Саламат Аруел</h1>
+  <h2 style="font-size:16px;font-weight:400;color:var(--color-text-secondary);">Группа ШТ-24-3</h2>
+</div>`,
+    docs: {
+      desc: 'Заголовок страницы — имя студента и группа, теги <code>&lt;h1&gt;</code> и <code>&lt;h2&gt;</code>.',
+      props: [
+        { name: '<h1>', type: 'element', desc: 'Имя студента. Самый крупный заголовок.' },
+        { name: '<h2>', type: 'element', desc: 'Группа. Второстепенный заголовок.' },
+      ]
+    }
+  }
+};
+
+let current = 'schedule';
+let currentTab = 'canvas';
+
+function show(id) {
+  current = id;
+  document.querySelectorAll('.sb-nav-item').forEach(el => el.classList.remove('active'));
+  event.target.classList.add('active');
+  const c = components[id];
+  document.getElementById('comp-title').textContent = c.title;
+  document.getElementById('comp-badge').textContent = c.badge;
+  renderCurrent();
+}
+
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.sb-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderCurrent();
+}
+
+function renderCurrent() {
+  const c = components[current];
+  const canvas = document.getElementById('canvas');
+  const docs = document.getElementById('docs');
+  if (currentTab === 'canvas') {
+    canvas.classList.remove('hidden');
+    docs.classList.remove('visible');
+    document.getElementById('story-content').innerHTML = c.html;
+  } else {
+    canvas.classList.add('hidden');
+    docs.classList.add('visible');
+    const d = c.docs;
+    let rows = d.props.map(p => `<div class="prop-row"><span class="prop-name">${p.name}</span><span class="prop-type">${p.type}</span><span class="prop-desc">${p.desc}</span></div>`).join('');
+    document.getElementById('docs-content').innerHTML = `
+      <p class="desc">${d.desc}</p>
+      <div class="section-label">Props / Attributes</div>
+      <div class="prop-header"><span>Название</span><span>Тип</span><span>Описание</span></div>
+      ${rows}
+      <p class="hint">Источник: index.html — учебное задание по HTML-таблицам.</p>
+    `;
+  }
+}
+
+renderCurrent();
+</script>
